@@ -72,7 +72,7 @@ jobs:
           dotnet nuget push $packages[0].FullName --source https://api.nuget.org/v3/index.json --api-key $env:NUGET_KEY --skip-duplicate
           if ($LASTEXITCODE -ne 0) { throw 'NuGet publication failed.' }
           $project = [xml](Get-Content -LiteralPath 'src/Tedd.SpanUtils/Tedd.SpanUtils.csproj')
-          $tag = "v$($project.Project.PropertyGroup.Version)"
+          $tag = "v$($project.SelectSingleNode('/Project/PropertyGroup/Version').InnerText.Trim())"
           if (-not (git tag --list $tag)) {
             git tag $tag
             if ($LASTEXITCODE -ne 0) { throw "Creating $tag failed." }
