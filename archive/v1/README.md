@@ -1,5 +1,7 @@
 # Version 1 benchmark archive
 
+**License:** This historical snapshot retains its original [LGPL-3.0 license](LICENSE); it is not relicensed by the Apache-2.0 license of the active library and is not distributed in the NuGet package.
+
 This directory preserves the original local library, generator, experimental benchmark subjects, and README supplied in the workspace (project version `1.1.0-beta.7`). Git metadata was absent when the snapshot was taken. These local sources differ from upstream commit `94f205f5258a21a8316fb6b3c2829a9a56c74692`, from which repository history was subsequently restored. This is a local-source baseline, not a claim to reproduce a published NuGet binary or that upstream commit. Library C# sources are unchanged; [SHA-256 checksums](SOURCE-SHA256.txt) identify the exact snapshot.
 
 The archived library project alone is adapted for comparative measurement: it targets .NET 6 and .NET 10, optionally .NET 11 with `-p:EnableNet11=true`; has assembly name `Tedd.SpanUtils.Archive.V1`; and disables packaging and obsolete development analyzers. The original project is retained as `Tedd.SpanUtils.csproj.original`. Modern SDKs define `NETCOREAPP`, selecting the original optimized .NET branch. Recompiling both source versions for each measured runtime keeps JIT/runtime improvements separate from library changes.

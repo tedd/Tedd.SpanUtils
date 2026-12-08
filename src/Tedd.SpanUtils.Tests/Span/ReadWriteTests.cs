@@ -1,4 +1,5 @@
-﻿using System;
+﻿// VInt test vectors and portions of test code: copyright (c) 2021 Stef Heyenrath (MIT). See THIRD-PARTY-NOTICES.md.
+using System;
 using System.Linq;
 using Xunit;
 

@@ -1,3 +1,4 @@
+// Portions: copyright (c) 2021 Stef Heyenrath (MIT). See THIRD-PARTY-NOTICES.md.
 using System;
 using System.Runtime.CompilerServices;
 #if NET6_0_OR_GREATER

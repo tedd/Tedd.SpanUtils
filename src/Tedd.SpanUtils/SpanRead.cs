@@ -1,4 +1,6 @@
+// Portions of VInt decoding: copyright (c) 2021 Stef Heyenrath (MIT). See THIRD-PARTY-NOTICES.md.
 using System;
+using System.Buffers.Binary;
 using System.IO;
 using System.Runtime.CompilerServices;
 
@@ -37,12 +39,12 @@ namespace Tedd
         {
             var size = VInt.GetSize(value);
             if (span.Length < size) throw new ArgumentOutOfRangeException(nameof(span));
-            var encoded = value | (1UL << (7 * size));
-            for (var index = size - 1; index >= 0; index--)
-            {
-                span[index] = (byte)encoded;
-                encoded >>= 8;
-            }
+            // RFC 8794 sections 4 and 6: encode the marker and payload as one
+            // big-endian word, then copy only its meaningful trailing bytes.
+            ulong word = (1UL << (size * 7)) + value;
+            Span<byte> wire = stackalloc byte[sizeof(ulong)];
+            BinaryPrimitives.WriteUInt64BigEndian(wire, word);
+            wire.Slice(sizeof(ulong) - size).CopyTo(span);
             return size;
         }
 

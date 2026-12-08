@@ -206,6 +206,42 @@ namespace Tedd.SpanUtilsTests
             Assert.Equal(0xA5, tooSmall[0]);
         }
 
+        [Theory]
+        [InlineData(0UL, "80")]
+        [InlineData(1UL, "81")]
+        [InlineData(126UL, "FE")]
+        [InlineData(127UL, "407F")]
+        [InlineData(16382UL, "7FFE")]
+        [InlineData(16383UL, "203FFF")]
+        [InlineData(2097150UL, "3FFFFE")]
+        [InlineData(2097151UL, "101FFFFF")]
+        [InlineData(268435454UL, "1FFFFFFE")]
+        [InlineData(268435455UL, "080FFFFFFF")]
+        [InlineData(34359738366UL, "0FFFFFFFFE")]
+        [InlineData(34359738367UL, "0407FFFFFFFF")]
+        [InlineData(4398046511102UL, "07FFFFFFFFFE")]
+        [InlineData(4398046511103UL, "0203FFFFFFFFFF")]
+        [InlineData(562949953421310UL, "03FFFFFFFFFFFE")]
+        [InlineData(562949953421311UL, "0101FFFFFFFFFFFF")]
+        [InlineData(72057594037927934UL, "01FFFFFFFFFFFFFE")]
+        public void VintWriterPreservesExactWireEncodingAndBufferBoundaries(ulong value, string hex)
+        {
+            var expected = Convert.FromHexString(hex);
+            Span<byte> bytes = stackalloc byte[9];
+            bytes.Fill(0xA5);
+
+            Assert.True(bytes.TryWriteVInt(value, out int length));
+            Assert.Equal(expected.Length, length);
+            Assert.Equal(expected, bytes.Slice(0, length).ToArray());
+            Assert.Equal((byte)0xA5, bytes[length]);
+
+            bytes.Fill(0xA5);
+            Assert.False(bytes.Slice(0, length - 1).TryWriteVInt(value, out int failedLength));
+            Assert.Equal(0, failedLength);
+            for (int index = 0; index < bytes.Length; index++)
+                Assert.Equal((byte)0xA5, bytes[index]);
+        }
+
         [Fact]
         public void VintBoundariesUnknownMarkersAndMalformedInputs()
         {

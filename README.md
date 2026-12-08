@@ -5,7 +5,7 @@ Binary serialization over caller-owned `Span<byte>`, `ReadOnlySpan<byte>`, and `
 ## Installation and supported targets
 
 ```sh
-dotnet add package Tedd.SpanUtils --version 2.0.0
+dotnet add package Tedd.SpanUtils --version 2.0.1
 ```
 
 | Target | Included in the standard package | Implementation |
@@ -197,4 +197,4 @@ The generator emits matching static, extension, moving-span, and stream APIs. Ar
 
 ## License
 
-[GNU Lesser General Public License, version 3](LICENSE).
+The active library is licensed under the [Apache License, Version 2.0](LICENSE). MIT-licensed contributions are identified in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md); the NuGet package uses the SPDX expression `Apache-2.0 AND MIT`. The [historical v1 archive](archive/v1/README.md) retains its [original LGPL-3.0 license](archive/v1/LICENSE) and is not included in the package. Earlier releases remain under their originally published licenses.
