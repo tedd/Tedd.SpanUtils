@@ -10,6 +10,35 @@ namespace Tedd.SpanUtilsTests
     public class CoreV2Tests
     {
         [Fact]
+        public void VIntDecodingIgnoresTrailingBytesAndPreservesWireWidth()
+        {
+            byte[] bytes = { 0, 0xAB, 0xCD, 0xEF, 0x12, 0x34, 0x56, 0x78, 0xFF };
+            for (int first = 1; first <= 255; first++)
+            {
+                bytes[0] = (byte)first;
+                int length = 1;
+                while (first < (256 >> length)) length++;
+
+                ulong raw = 0;
+                for (int i = 0; i < length; i++) raw = raw * 256 + bytes[i];
+                ulong payload = raw - (1UL << (7 * length));
+                for (int available = 0; available <= bytes.Length; available++)
+                {
+                    bool ok = SpanUtils.TryReadVInt(bytes.AsSpan(0, available), out var value, length);
+                    Assert.Equal(available >= length, ok);
+                    Assert.Equal(ok ? length : 0, value.Length);
+                    Assert.Equal(ok ? raw : 0UL, value.EncodedValue);
+                    Assert.Equal(ok ? payload : 0UL, value.Value);
+                }
+                if (length > 1)
+                    Assert.False(SpanUtils.TryReadVInt(bytes, out _, length - 1));
+            }
+
+            bytes[0] = 0;
+            Assert.False(SpanUtils.TryReadVInt(bytes, out _));
+        }
+
+        [Fact]
         public void ExplicitEndianUsesWireOrderAndPreservesFloatBits()
         {
             Span<byte> bytes = stackalloc byte[16];

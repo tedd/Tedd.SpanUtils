@@ -18,20 +18,30 @@ namespace Tedd
         {
             if ((uint)(maxLength - 1) >= 8) throw new ArgumentOutOfRangeException(nameof(maxLength));
             value = default;
-            if (span.IsEmpty || span[0] == 0) return false;
-            var first = span[0];
-            var marker = 0x80;
-            var length = 1;
-            while ((first & marker) == 0) { marker >>= 1; length++; }
+            if (span.IsEmpty) return false;
+#if NET6_0_OR_GREATER
+            // The first set bit marks the width. A zero byte yields nine and fails maxLength.
+            int length = System.Numerics.BitOperations.LeadingZeroCount((uint)span[0]) - (32 - 8) + 1;
+#else
+            if (span[0] == 0) return false;
+            int length = 1;
+            while ((span[0] & (0x80 >> (length - 1))) == 0) length++;
+#endif
             if (length > maxLength || span.Length < length) return false;
-            ulong raw = first;
-            ulong payload = (ulong)(first & (marker - 1));
-            for (var index = 1; index < length; index++)
+
+            ulong raw;
+            if (span.Length >= sizeof(ulong))
             {
-                raw = (raw << 8) | span[index];
-                payload = (payload << 8) | span[index];
+                // Discard bytes belonging to subsequent fields before clearing the marker.
+                raw = BinaryPrimitives.ReadUInt64BigEndian(span) >> ((sizeof(ulong) - length) * 8);
             }
-            value = new VInt(length, raw, payload);
+            else
+            {
+                raw = span[0];
+                for (int i = 1; i < length; i++)
+                    raw = (raw << 8) | span[i];
+            }
+            value = new VInt(length, raw, raw ^ (1UL << (length * 7)));
             return true;
         }
 
