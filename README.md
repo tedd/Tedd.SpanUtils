@@ -5,7 +5,7 @@ Binary serialization over caller-owned `Span<byte>`, `ReadOnlySpan<byte>`, and `
 ## Installation and supported targets
 
 ```sh
-dotnet add package Tedd.SpanUtils --version 2.0.1
+dotnet add package Tedd.SpanUtils --version 2.0.2
 ```
 
 | Target | Included in the standard package | Implementation |

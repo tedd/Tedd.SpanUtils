@@ -5,7 +5,7 @@
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>2.0.1</Version>
+    <Version>2.0.2</Version>
     <Authors>Tedd Hansen</Authors>
     <Company>Tedd Hansen</Company>
     <Copyright>Tedd Hansen</Copyright>
@@ -16,7 +16,7 @@
     <PackageProjectUrl>https://github.com/tedd/Tedd.SpanUtils</PackageProjectUrl>
     <RepositoryUrl>https://github.com/tedd/Tedd.SpanUtils.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageReleaseNotes>Relicensed the active library to Apache 2.0, retaining MIT contribution notices. VInt encoding uses a big-endian primitive; API and wire format are unchanged.</PackageReleaseNotes>
+    <PackageReleaseNotes>Faster EBML VInt decoding with a single big-endian load when at least eight bytes remain. Public APIs and wire format are unchanged.</PackageReleaseNotes>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591</NoWarn>
     <IsTrimmable Condition="'$(TargetFramework)' != 'netstandard2.1'">true</IsTrimmable>
